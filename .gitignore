@@ -1,0 +1,45 @@
+.DS_Store
+.idea/
+.vscode/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+.venv-scamshield/
+.vendor/
+venv/
+.env
+.env.*
+*.pem
+.git_info.txt
+
+# Local/ephemeral data — durable copies live in S3
+Code/artifacts/models/**
+!Code/artifacts/models/.gitkeep
+Code/artifacts/indexes/**
+!Code/artifacts/indexes/.gitkeep
+Code/data/raw/**
+!Code/data/raw/.gitkeep
+Code/data/processed/**
+!Code/data/processed/.gitkeep
+Code/data/knowledge/**
+!Code/data/knowledge/.gitkeep
+
+# Frontend build/deps
+Code/frontend/node_modules/
+Code/frontend/dist/
+Code/frontend/.angular/
+
+# Model weights / large binaries (keep out of git)
+*.pt
+*.bin
+*.safetensors
+*.gguf
+*.pkl
+*.joblib
+*.zip
+
+.proposal_extract.txt
+tmp/
+scripts_make_pdfs.py
+docs/_rubric_extract.txt
