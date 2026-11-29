@@ -54,7 +54,7 @@ Supporting architecture / tech-stack markdown also lives under `docs/` for devel
 | Folder | Contents |
 |---|---|
 | **Group-Proposal** | Project proposal PDF (problem, data, methods, packages, tasks, metrics, schedule) |
-| **Final-Group-Project-Report** | Full report PDF (sections 1–8 per course rubric) |
+| **Final-Group-Project-Report** | Full project report PDF |
 | **Final-Group-Presentation** | Presentation PDF + architecture PowerPoint |
 | **Code** | All runnable source; see [`Code/README.md`](Code/README.md) for exact run order |
 
