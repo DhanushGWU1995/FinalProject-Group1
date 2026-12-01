@@ -304,14 +304,18 @@ def build_lime_bundle(
                     )
                     out_name = f"{kind}_lime_example.png"
                     _save_png(viz_dir / out_name)
+                    # Largest weight first so UI lists match LIME's pyplot (top bar = highest).
+                    example_feats = sorted(
+                        ({"term": str(t), "weight": float(w)} for t, w in pairs[:10]),
+                        key=lambda item: item["weight"],
+                        reverse=True,
+                    )
                     examples.append(
                         {
                             "class": kind,
                             "text_preview": clipped[:220],
                             "prediction": kind,
-                            "features": [
-                                {"term": str(t), "weight": float(w)} for t, w in pairs[:10]
-                            ],
+                            "features": example_feats,
                             "image": f"/api/viz/files/{out_name}",
                         }
                     )

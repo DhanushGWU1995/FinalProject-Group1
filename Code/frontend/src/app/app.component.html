@@ -455,17 +455,17 @@
             @if (spamLimeExampleSrc(); as src) {
               <p class="muted lime-caption">Example local explanation</p>
               <img [src]="src" alt="Spam LIME example explanation" class="cloud-img lime-example" />
-            }
-            @if (spamLimeFeatures().length) {
-              <div class="term-list">
-                @for (feature of spamLimeFeatures(); track feature.term) {
-                  <div class="term-row">
-                    <span class="term-name">{{ feature.term }}</span>
-                    <span class="term-bar spam" [style.width.%]="limeBarWidth(feature, spamLimeFeatures())"></span>
-                    <span class="term-meta">{{ limeWeightLabel(feature) }}</span>
-                  </div>
-                }
-              </div>
+              @if (spamLimeFeatures().length) {
+                <div class="term-list">
+                  @for (feature of spamLimeFeatures(); track feature.term) {
+                    <div class="term-row">
+                      <span class="term-name">{{ feature.term }}</span>
+                      <span class="term-bar spam" [style.width.%]="limeBarWidth(feature, spamLimeFeatures())"></span>
+                      <span class="term-meta">{{ limeWeightLabel(feature) }}</span>
+                    </div>
+                  }
+                </div>
+              }
             }
           </article>
 
@@ -479,17 +479,17 @@
             @if (hamLimeExampleSrc(); as src) {
               <p class="muted lime-caption">Example local explanation</p>
               <img [src]="src" alt="Ham LIME example explanation" class="cloud-img lime-example" />
-            }
-            @if (hamLimeFeatures().length) {
-              <div class="term-list">
-                @for (feature of hamLimeFeatures(); track feature.term) {
-                  <div class="term-row">
-                    <span class="term-name">{{ feature.term }}</span>
-                    <span class="term-bar ham" [style.width.%]="limeBarWidth(feature, hamLimeFeatures())"></span>
-                    <span class="term-meta">{{ limeWeightLabel(feature) }}</span>
-                  </div>
-                }
-              </div>
+              @if (hamLimeFeatures().length) {
+                <div class="term-list">
+                  @for (feature of hamLimeFeatures(); track feature.term) {
+                    <div class="term-row">
+                      <span class="term-name">{{ feature.term }}</span>
+                      <span class="term-bar ham" [style.width.%]="limeBarWidth(feature, hamLimeFeatures())"></span>
+                      <span class="term-meta">{{ limeWeightLabel(feature) }}</span>
+                    </div>
+                  }
+                </div>
+              }
             }
           </article>
         </div>
