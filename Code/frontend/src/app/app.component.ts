@@ -333,11 +333,25 @@ export class AppComponent implements OnInit {
   }
 
   spamLimeFeatures(): LimeFeature[] {
-    return this.dashboardViz?.lime?.top_features?.spam ?? [];
+    return this.limeExampleFeatures('spam');
   }
 
   hamLimeFeatures(): LimeFeature[] {
-    return this.dashboardViz?.lime?.top_features?.ham ?? [];
+    return this.limeExampleFeatures('ham');
+  }
+
+  /** Local LIME example features for the plotted message (top = highest weight, matching the chart). */
+  private limeExampleFeatures(kind: 'spam' | 'ham'): LimeFeature[] {
+    const examples = this.dashboardViz?.lime?.examples ?? [];
+    const match = examples.find((item) => (item.class || '').toLowerCase() === kind);
+    const features = (match?.features ?? [])
+      .map((feature) => ({
+        ...feature,
+        weight: feature.weight ?? feature.mean_weight ?? 0,
+      }))
+      // LIME pyplot puts the largest weight at the top of the bar chart.
+      .sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0));
+    return features;
   }
 
   spamTerms(): AttentionTerm[] {
