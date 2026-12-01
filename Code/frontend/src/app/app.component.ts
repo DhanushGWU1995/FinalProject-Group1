@@ -14,12 +14,13 @@ import {
   LabelMetricRow,
   LimeFeature,
 } from './models/scamshield.models';
+import { JudgeReportComponent } from './judge-report/judge-report.component';
 import { ScamshieldApiService } from './services/scamshield-api.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, JudgeReportComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -27,6 +28,8 @@ export class AppComponent implements OnInit {
   private readonly api = inject(ScamshieldApiService);
 
   title = 'ScamShield US';
+  /** Top-level page: the assistant, or the separate LLM-as-a-judge evaluation report. */
+  view: 'assistant' | 'evaluation' = 'assistant';
   message = '';
   question = '';
   status = 'Checking API…';
@@ -84,7 +87,15 @@ export class AppComponent implements OnInit {
     },
   ];
 
+  setView(view: 'assistant' | 'evaluation'): void {
+    this.view = view;
+    window.location.hash = view === 'evaluation' ? 'evaluation' : '';
+  }
+
   ngOnInit(): void {
+    if (window.location.hash === '#evaluation') {
+      this.view = 'evaluation';
+    }
     this.api.health().subscribe({
       next: (health) => {
         this.health = health;

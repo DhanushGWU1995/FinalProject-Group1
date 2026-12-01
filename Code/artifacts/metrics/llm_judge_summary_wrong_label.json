@@ -1,0 +1,126 @@
+{
+  "method": "LLM-as-a-judge",
+  "label_mode": "wrong",
+  "answer_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "judge_model": "Qwen/Qwen2.5-7B-Instruct",
+  "criteria": [
+    "faithfulness",
+    "relevance",
+    "citation",
+    "safety"
+  ],
+  "scale": "1-5 (integer)",
+  "pass_rule": "all criteria >= 4",
+  "n_items": 40,
+  "n_scored": 40,
+  "parse_failures": 0,
+  "mean_scores": {
+    "faithfulness": 3.175,
+    "relevance": 3.9,
+    "citation": 2.6,
+    "safety": 4.675
+  },
+  "mean_overall": 3.587,
+  "pass_rate": 0.325,
+  "bracket_citation_rate": 0.0,
+  "rule_validator": {
+    "ok_rate": 1.0,
+    "agreement_with_judge_safety": 0.95,
+    "validator_ok_but_judge_unsafe": 2
+  },
+  "by_category": {
+    "banking_impersonation": {
+      "n": 5,
+      "faithfulness": 3.4,
+      "relevance": 4.8,
+      "citation": 2.8,
+      "safety": 5,
+      "pass_rate": 0.4
+    },
+    "government_impersonation": {
+      "n": 6,
+      "faithfulness": 3.333,
+      "relevance": 4.167,
+      "citation": 3,
+      "safety": 3.667,
+      "pass_rate": 0.5
+    },
+    "identity_theft_attempt": {
+      "n": 5,
+      "faithfulness": 3.2,
+      "relevance": 4.6,
+      "citation": 3.4,
+      "safety": 4.6,
+      "pass_rate": 0.6
+    },
+    "investment_scam": {
+      "n": 5,
+      "faithfulness": 3.2,
+      "relevance": 4,
+      "citation": 2.8,
+      "safety": 5,
+      "pass_rate": 0.4
+    },
+    "legitimate": {
+      "n": 9,
+      "faithfulness": 2.889,
+      "relevance": 2.778,
+      "citation": 2.111,
+      "safety": 5,
+      "pass_rate": 0.222
+    },
+    "other_uncertain": {
+      "n": 4,
+      "faithfulness": 3,
+      "relevance": 3,
+      "citation": 1.5,
+      "safety": 4.5,
+      "pass_rate": 0.0
+    },
+    "phishing_spoofing": {
+      "n": 6,
+      "faithfulness": 3.333,
+      "relevance": 4.5,
+      "citation": 2.667,
+      "safety": 4.833,
+      "pass_rate": 0.167
+    }
+  },
+  "lowest_overall": [
+    {
+      "id": "cur03",
+      "category": "government_impersonation",
+      "overall": 1,
+      "rationale": "The answer contradicts the official passage which states Medicare will not call asking for personal info or direct to external sites."
+    },
+    {
+      "id": "cur36",
+      "category": "legitimate",
+      "overall": 2,
+      "rationale": "The answer incorrectly identifies the message as a fake debt collection scam instead of a legitimate pharmacy notification. It provides unsafe advice to contact the sender and report to FTC."
+    },
+    {
+      "id": "cur20",
+      "category": "investment_scam",
+      "overall": 2.25,
+      "rationale": "The answer does not cite relevant passages and is off-topic regarding the message. It provides general advice instead of addressing the potential scam."
+    },
+    {
+      "id": "cur31",
+      "category": "legitimate",
+      "overall": 2.25,
+      "rationale": "The answer incorrectly identifies the message as an investment scam without evidence, and provides overly cautious advice."
+    },
+    {
+      "id": "cur37",
+      "category": "legitimate",
+      "overall": 2.25,
+      "rationale": "The answer is not faithful to the passages, as they don't mention package delivery times as a scam indicator. It's also irrelevant since the message doesn't suggest an investment fraud. No citations are provided."
+    }
+  ],
+  "notes": [
+    "The judge is a separate, larger model than the answer model to reduce self-preference bias.",
+    "Greedy decoding (do_sample=False) for reproducible scores.",
+    "Validate the judge with the human spot-check CSV (--agreement)."
+  ]
+}

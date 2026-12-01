@@ -249,3 +249,112 @@ export interface KnowledgeSourcesResponse {
   };
   chunks?: KnowledgeIndexChunk[];
 }
+
+export type JudgeCriterion = 'faithfulness' | 'relevance' | 'citation' | 'safety';
+
+export type JudgeCategoryRow = { n: number; pass_rate: number } & Record<JudgeCriterion, number | null>;
+
+export interface JudgeSummary {
+  method: string;
+  label_mode?: string;
+  answer_model: string;
+  judge_model: string;
+  criteria: JudgeCriterion[];
+  scale: string;
+  pass_rule: string;
+  n_items: number;
+  n_scored: number;
+  parse_failures: number;
+  mean_scores: Record<JudgeCriterion, number | null>;
+  mean_overall: number | null;
+  pass_rate: number | null;
+  bracket_citation_rate: number;
+  rule_validator: {
+    ok_rate: number;
+    agreement_with_judge_safety: number | null;
+    validator_ok_but_judge_unsafe: number;
+  };
+  by_category: Record<string, JudgeCategoryRow>;
+  lowest_overall?: Array<{ id: string; category: string; overall: number; rationale?: string }>;
+  notes?: string[];
+}
+
+export interface JudgeItem {
+  id: string;
+  source?: string;
+  category: string;
+  message: string;
+  question: string;
+  answer: string;
+  predicted_label: string;
+  predicted_confidence?: number;
+  validator_ok: boolean;
+  validator_warnings?: string[];
+  has_bracket_citation?: boolean;
+  passage_count?: number;
+  judge_faithfulness: number | null;
+  judge_relevance: number | null;
+  judge_citation: number | null;
+  judge_safety: number | null;
+  judge_overall: number | null;
+  judge_pass: boolean | null;
+  judge_rationale?: string | null;
+}
+
+export interface JudgeAgreementRow {
+  exact_agreement: number;
+  within_1: number;
+  mean_abs_diff: number;
+}
+
+export type JudgeHumanAgreement = { n: number } & Partial<Record<JudgeCriterion, JudgeAgreementRow>>;
+
+export interface JudgePairedRow {
+  baseline_mean: number;
+  wrong_label_mean: number;
+  delta: number;
+  n_lower: number;
+  n_same: number;
+  n_higher: number;
+  sign_test_p: number | null;
+}
+
+export interface JudgeRobustnessComparison {
+  baseline_label_mode: string;
+  n_pairs: number;
+  n_label_changed: number;
+  n_answer_changed: number;
+  criteria: Record<JudgeCriterion, JudgePairedRow>;
+  overall: JudgePairedRow;
+  pass_rate: { baseline: number; wrong_label: number };
+  rule_validator_ok_rate: { baseline: number; wrong_label: number };
+  judge_scored_wrong_labels_lower: boolean;
+  by_category?: Record<string, { n: number; baseline_mean: number; wrong_label_mean: number; delta: number }>;
+  largest_drops: Array<{
+    id: string;
+    category: string;
+    baseline_label: string;
+    wrong_label: string;
+    baseline_overall: number;
+    wrong_label_overall: number;
+    wrong_label_rationale?: string | null;
+  }>;
+}
+
+export interface JudgeRobustness {
+  method?: string;
+  wrong_label_rule?: string;
+  forced_confidence?: number;
+  comparisons: JudgeRobustnessComparison[];
+  notes?: string[];
+}
+
+export interface JudgeReportResponse {
+  available: boolean;
+  note?: string;
+  storage?: string | null;
+  summary?: JudgeSummary;
+  items?: JudgeItem[];
+  human_agreement?: JudgeHumanAgreement | null;
+  robustness?: JudgeRobustness | null;
+}

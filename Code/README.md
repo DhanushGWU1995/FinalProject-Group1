@@ -63,6 +63,19 @@ npm start
 # http://127.0.0.1:4200  (proxies /api → :8000)
 ```
 
+The UI has two pages: **Assistant & classifier metrics** and **LLM-as-a-judge evaluation**
+(`/#evaluation`, served by `GET /api/metrics/judge`).
+
+### 6) LLM-as-a-judge evaluation (optional, GPU)
+
+```bash
+python scripts/evaluate_llm_judge.py                      # judge the 40 curated answers
+python scripts/evaluate_llm_judge.py --label-mode true    # robustness: correct-label baseline
+python scripts/evaluate_llm_judge.py --label-mode wrong   # robustness: forced incorrect labels
+python scripts/evaluate_llm_judge.py --robustness         # compare runs -> llm_judge_robustness.json
+python scripts/evaluate_llm_judge.py --agreement artifacts/metrics/llm_judge_human_check.csv
+```
+
 ## Script index
 
 | Path | Description |
@@ -76,6 +89,7 @@ npm start
 | `scripts/build_rag_index.py` | Hybrid retrieval index |
 | `scripts/evaluate_approaches.py` | Traditional / Advanced / Hybrid eval |
 | `scripts/build_dashboard_viz.py` | Dashboard visualizations (corpus wordclouds + LIME) |
+| `scripts/evaluate_llm_judge.py` | LLM-as-a-judge eval of Qwen answers, label-robustness test, human agreement |
 | `backend/app/` | FastAPI API, classifiers, RAG, agent workflow |
 | `frontend/` | Angular TypeScript UI |
 | `configs/settings.yaml` | Models, paths, S3 URI |
