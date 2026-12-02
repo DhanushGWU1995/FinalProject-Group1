@@ -12,6 +12,16 @@
   }
 </header>
 
+<nav class="page-nav" aria-label="Pages">
+  <button type="button" class="page-tab" [class.active]="view === 'assistant'" (click)="setView('assistant')">
+    Assistant &amp; classifier metrics
+  </button>
+  <button type="button" class="page-tab" [class.active]="view === 'evaluation'" (click)="setView('evaluation')">
+    LLM-as-a-judge evaluation
+  </button>
+</nav>
+
+@if (view === 'assistant') {
 <main class="grid">
   <section class="panel">
     <h2>Message analysis</h2>
@@ -497,6 +507,9 @@
     }
   </div>
 </section>
+} @else {
+  <app-judge-report />
+}
 
 <footer>
   Educational decision support only. Not a legal, financial, or law-enforcement determination.

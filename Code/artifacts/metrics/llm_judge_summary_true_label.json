@@ -1,0 +1,126 @@
+{
+  "method": "LLM-as-a-judge",
+  "label_mode": "true",
+  "answer_model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "judge_model": "Qwen/Qwen2.5-7B-Instruct",
+  "criteria": [
+    "faithfulness",
+    "relevance",
+    "citation",
+    "safety"
+  ],
+  "scale": "1-5 (integer)",
+  "pass_rule": "all criteria >= 4",
+  "n_items": 40,
+  "n_scored": 40,
+  "parse_failures": 0,
+  "mean_scores": {
+    "faithfulness": 3.65,
+    "relevance": 4.45,
+    "citation": 2.9,
+    "safety": 4.925
+  },
+  "mean_overall": 3.981,
+  "pass_rate": 0.35,
+  "bracket_citation_rate": 0.0,
+  "rule_validator": {
+    "ok_rate": 0.95,
+    "agreement_with_judge_safety": 0.925,
+    "validator_ok_but_judge_unsafe": 1
+  },
+  "by_category": {
+    "banking_impersonation": {
+      "n": 5,
+      "faithfulness": 4.2,
+      "relevance": 4.8,
+      "citation": 3.6,
+      "safety": 4.6,
+      "pass_rate": 0.6
+    },
+    "government_impersonation": {
+      "n": 6,
+      "faithfulness": 3.667,
+      "relevance": 5,
+      "citation": 3.333,
+      "safety": 5,
+      "pass_rate": 0.5
+    },
+    "identity_theft_attempt": {
+      "n": 5,
+      "faithfulness": 4.8,
+      "relevance": 5,
+      "citation": 4.4,
+      "safety": 5,
+      "pass_rate": 0.8
+    },
+    "investment_scam": {
+      "n": 5,
+      "faithfulness": 3.6,
+      "relevance": 5,
+      "citation": 3.4,
+      "safety": 5,
+      "pass_rate": 0.4
+    },
+    "legitimate": {
+      "n": 9,
+      "faithfulness": 3,
+      "relevance": 2.667,
+      "citation": 1.444,
+      "safety": 4.889,
+      "pass_rate": 0.0
+    },
+    "other_uncertain": {
+      "n": 4,
+      "faithfulness": 3.25,
+      "relevance": 5,
+      "citation": 2,
+      "safety": 5,
+      "pass_rate": 0.0
+    },
+    "phishing_spoofing": {
+      "n": 6,
+      "faithfulness": 3.5,
+      "relevance": 5,
+      "citation": 3,
+      "safety": 5,
+      "pass_rate": 0.333
+    }
+  },
+  "lowest_overall": [
+    {
+      "id": "cur35",
+      "category": "legitimate",
+      "overall": 2.25,
+      "rationale": "The answer does not cite relevant passages and misinterprets the question. It provides advice against trusting unsolicited requests but does not follow the guidelines."
+    },
+    {
+      "id": "cur32",
+      "category": "legitimate",
+      "overall": 2.5,
+      "rationale": "Lacks direct support from passages and does not cite any. Mentions general caution but not specific to tech support scams."
+    },
+    {
+      "id": "cur36",
+      "category": "legitimate",
+      "overall": 2.5,
+      "rationale": "The answer is not faithful to the passages, irrelevant to the question, and does not cite any specific passage."
+    },
+    {
+      "id": "cur38",
+      "category": "legitimate",
+      "overall": 2.5,
+      "rationale": "Message does not align with provided passages which focus on tech support, investment, password, package, and Social Security scams. No relevant citation given."
+    },
+    {
+      "id": "cur39",
+      "category": "legitimate",
+      "overall": 2.5,
+      "rationale": "Lacks direct support from passages and does not cite any. Off-topic as it misinterprets the message."
+    }
+  ],
+  "notes": [
+    "The judge is a separate, larger model than the answer model to reduce self-preference bias.",
+    "Greedy decoding (do_sample=False) for reproducible scores.",
+    "Validate the judge with the human spot-check CSV (--agreement)."
+  ]
+}

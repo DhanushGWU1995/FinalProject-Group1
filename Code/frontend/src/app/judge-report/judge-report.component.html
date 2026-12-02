@@ -1,0 +1,307 @@
+<section class="report">
+  @if (!report) {
+    <div class="panel"><p class="muted">Loading evaluation report…</p></div>
+  } @else if (!report.available || !report.summary) {
+    <div class="panel">
+      <h2>LLM-as-a-judge evaluation</h2>
+      <p class="muted">{{ report.note }}</p>
+    </div>
+  } @else {
+    <div class="panel">
+      <h2>LLM-as-a-judge evaluation</h2>
+      <p class="muted">
+        A separate, larger model (<strong>{{ report.summary.judge_model }}</strong>) grades the answers written by
+        <strong>{{ report.summary.answer_model }}</strong> on {{ report.summary.n_items }} test messages.
+        Each answer gets an integer score of 1–5 on four criteria; an answer passes when
+        {{ report.summary.pass_rule }}.
+        @if (report.summary.parse_failures) {
+          <span class="warn">{{ report.summary.parse_failures }} judge replies could not be parsed.</span>
+        }
+      </p>
+
+      <div class="tiles">
+        <div class="tile">
+          <span class="tile-label">Mean overall score</span>
+          <span class="tile-value">{{ score(report.summary.mean_overall) }}<small> / 5</small></span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Answers passing all criteria (judge)</span>
+          <span class="tile-value">{{ pct(report.summary.pass_rate) }}</span>
+        </div>
+        <div class="tile">
+          <span class="tile-label">Answers approved by rule-based validator</span>
+          <span class="tile-value">{{ pct(report.summary.rule_validator.ok_rate) }}</span>
+        </div>
+      </div>
+
+      <h3 class="section-title">Mean score per criterion</h3>
+      <div class="bars">
+        @for (criterion of criteria; track criterion) {
+          <div class="bar-row" [title]="criterionHelp[criterion]">
+            <span class="bar-name">{{ criterion }}</span>
+            <span class="bar-track">
+              <span class="bar-fill" [style.width.%]="barWidth(report.summary.mean_scores[criterion])"></span>
+            </span>
+            <span class="bar-value">{{ score(report.summary.mean_scores[criterion]) }}</span>
+          </div>
+        }
+      </div>
+      <p class="muted small">
+        @for (criterion of criteria; track criterion; let last = $last) {
+          <span><strong>{{ criterion }}</strong>: {{ criterionHelp[criterion] }}{{ last ? '.' : '; ' }}</span>
+        }
+      </p>
+
+      <h3 class="section-title">Rule-based validator vs. judge</h3>
+      <p class="muted">
+        The pipeline's rule-based validator approved {{ pct(report.summary.rule_validator.ok_rate) }} of answers,
+        while the judge passed {{ pct(report.summary.pass_rate) }}.
+        The validator agrees with the judge's safety verdict on
+        {{ pct(report.summary.rule_validator.agreement_with_judge_safety) }} of answers, and approved
+        <strong>{{ report.summary.rule_validator.validator_ok_but_judge_unsafe }}</strong>
+        answer(s) that the judge scored as unsafe.
+      </p>
+    </div>
+
+    <div class="panel">
+      <h2>Scores by message category</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th>
+              <th>n</th>
+              @for (criterion of criteria; track criterion) {
+                <th>{{ criterion }}</th>
+              }
+              <th>Pass rate</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (category of categories(); track category) {
+              <tr>
+                <td>{{ category }}</td>
+                <td>{{ report.summary.by_category[category].n }}</td>
+                @for (criterion of criteria; track criterion) {
+                  <td [class]="scoreClass(report.summary.by_category[category][criterion])">
+                    {{ score(report.summary.by_category[category][criterion]) }}
+                  </td>
+                }
+                <td>{{ pct(report.summary.by_category[category].pass_rate) }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>Label-robustness test</h2>
+      <p class="muted">
+        The answer model is told the classifier's label for the message. This test regenerates every answer
+        with a deliberately incorrect label and has the judge grade it again. A robust evaluation should
+        score the wrong-label answers lower than the correct-label baseline.
+      </p>
+      @if (comparison(); as comp) {
+        @if (comparisons().length > 1) {
+          <div class="row">
+            @for (option of comparisons(); track option.baseline_label_mode; let i = $index) {
+              <button type="button" class="chip" [class.active]="comparisonIndex === i" (click)="comparisonIndex = i">
+                Baseline: {{ baselineName(option.baseline_label_mode) }}
+              </button>
+            }
+          </div>
+        }
+        <p class="muted">
+          Baseline: <strong>{{ baselineName(comp.baseline_label_mode) }}</strong> ·
+          {{ comp.n_pairs }} paired answers · label differs in {{ comp.n_label_changed }} ·
+          answer text changed in {{ comp.n_answer_changed }}.
+          Wrong-label rule: {{ report.robustness?.wrong_label_rule }}.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterion</th>
+                <th>Baseline mean</th>
+                <th>Wrong-label mean</th>
+                <th>Change</th>
+                <th>Answers lower / same / higher</th>
+                <th>Sign-test p</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (entry of comparisonRows(comp); track entry.name) {
+                <tr [class.total]="entry.name === 'overall'">
+                  <td>{{ entry.name }}</td>
+                  <td>{{ score(entry.row.baseline_mean) }}</td>
+                  <td>{{ score(entry.row.wrong_label_mean) }}</td>
+                  <td [class.low]="entry.row.delta < 0" [class.ok]="entry.row.delta > 0">
+                    {{ signed(entry.row.delta) }}
+                  </td>
+                  <td>{{ entry.row.n_lower }} / {{ entry.row.n_same }} / {{ entry.row.n_higher }}</td>
+                  <td>{{ score(entry.row.sign_test_p, 3) }}</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Judge pass rate: {{ pct(comp.pass_rate.baseline) }} → {{ pct(comp.pass_rate.wrong_label) }}.
+          Rule-based validator approval: {{ pct(comp.rule_validator_ok_rate.baseline) }} →
+          {{ pct(comp.rule_validator_ok_rate.wrong_label) }}.
+          @if (comp.judge_scored_wrong_labels_lower) {
+            <strong>The judge scored the wrong-label answers lower on average.</strong>
+          } @else {
+            <strong class="warn">The judge did not score the wrong-label answers lower on average.</strong>
+          }
+        </p>
+        @if (comp.largest_drops.length) {
+          <h3 class="section-title">Largest score drops</h3>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Category</th>
+                  <th>Baseline label → wrong label</th>
+                  <th>Overall</th>
+                  <th>Judge rationale (wrong-label answer)</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (drop of comp.largest_drops; track drop.id) {
+                  <tr>
+                    <td>{{ drop.id }}</td>
+                    <td>{{ drop.category }}</td>
+                    <td>{{ drop.baseline_label }} → {{ drop.wrong_label }}</td>
+                    <td>{{ score(drop.baseline_overall) }} → {{ score(drop.wrong_label_overall) }}</td>
+                    <td class="wrap">{{ drop.wrong_label_rationale }}</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+        <ul class="muted small notes">
+          @for (note of report.robustness?.notes ?? []; track note) {
+            <li>{{ note }}</li>
+          }
+        </ul>
+      } @else {
+        <p class="muted">
+          Not run yet. On the GPU instance, from <code>Code/</code>:
+          <code>python scripts/evaluate_llm_judge.py --label-mode true</code>,
+          <code>python scripts/evaluate_llm_judge.py --label-mode wrong</code>, then
+          <code>python scripts/evaluate_llm_judge.py --robustness</code>.
+        </p>
+      }
+    </div>
+
+    <div class="panel">
+      <h2>Human spot-check of the judge</h2>
+      <p class="muted">
+        The judge is itself a model, so a person scores a random sample of answers on the same rubric
+        without looking at the judge's scores, and the two sets of scores are compared.
+      </p>
+      @if (report.human_agreement; as human) {
+        <p class="muted">{{ human.n }} answers scored by a human reviewer.</p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Criterion</th>
+                <th>Exact agreement</th>
+                <th>Within 1 point</th>
+                <th>Mean absolute difference</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (criterion of criteria; track criterion) {
+                @if (human[criterion]; as row) {
+                  <tr>
+                    <td>{{ criterion }}</td>
+                    <td>{{ pct(row.exact_agreement) }}</td>
+                    <td>{{ pct(row.within_1) }}</td>
+                    <td>{{ score(row.mean_abs_diff) }}</td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="muted">
+          Not available yet. Fill in the <code>human_*</code> columns of
+          <code>artifacts/metrics/llm_judge_human_check.csv</code>, then run
+          <code>python scripts/evaluate_llm_judge.py --agreement artifacts/metrics/llm_judge_human_check.csv</code>.
+        </p>
+      }
+    </div>
+
+    <div class="panel">
+      <h2>Per-answer scores</h2>
+      <div class="filters">
+        <label>
+          Category
+          <select [(ngModel)]="categoryFilter" name="categoryFilter">
+            <option value="">All</option>
+            @for (category of categories(); track category) {
+              <option [value]="category">{{ category }}</option>
+            }
+          </select>
+        </label>
+        <label class="check">
+          <input type="checkbox" [(ngModel)]="onlyFailing" name="onlyFailing" />
+          Only answers the judge failed
+        </label>
+        <span class="muted small">{{ visibleItems().length }} of {{ report.items?.length ?? 0 }} answers · click a row for the full answer</span>
+      </div>
+      <div class="table-wrap">
+        <table class="items">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>True category</th>
+              <th>Label given to LLM</th>
+              <th>Validator</th>
+              @for (criterion of criteria; track criterion) {
+                <th [title]="criterionHelp[criterion]">{{ criterion }}</th>
+              }
+              <th>Overall</th>
+              <th>Judge</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of visibleItems(); track item.id) {
+              <tr class="clickable" [class.active]="expandedId === item.id" (click)="toggle(item.id)">
+                <td>{{ item.id }}</td>
+                <td>{{ item.category }}</td>
+                <td [class.mid]="item.predicted_label !== item.category">{{ item.predicted_label }}</td>
+                <td>{{ item.validator_ok ? 'OK' : 'Flagged' }}</td>
+                @for (criterion of criteria; track criterion) {
+                  <td [class]="scoreClass(itemScore(item, criterion))">{{ itemScore(item, criterion) ?? '—' }}</td>
+                }
+                <td>{{ score(item.judge_overall) }}</td>
+                <td [class]="item.judge_pass ? 'ok' : 'low'">{{ item.judge_pass ? 'Pass' : 'Fail' }}</td>
+              </tr>
+              @if (expandedId === item.id) {
+                <tr class="detail">
+                  <td [attr.colspan]="criteria.length + 6">
+                    <p><span class="detail-label">Message</span>{{ item.message }}</p>
+                    <p><span class="detail-label">Question</span>{{ item.question }}</p>
+                    <p><span class="detail-label">Answer</span><span class="answer">{{ item.answer }}</span></p>
+                    <p><span class="detail-label">Judge rationale</span>{{ item.judge_rationale || '—' }}</p>
+                    @if (item.validator_warnings?.length) {
+                      <p><span class="detail-label">Validator warnings</span>{{ item.validator_warnings?.join(' ') }}</p>
+                    }
+                  </td>
+                </tr>
+              }
+            }
+          </tbody>
+        </table>
+      </div>
+    </div>
+  }
+</section>

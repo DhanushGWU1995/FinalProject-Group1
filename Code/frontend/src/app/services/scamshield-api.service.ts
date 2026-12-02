@@ -10,6 +10,7 @@ import {
   DashboardVizResponse,
   HealthResponse,
   InvestigateResponse,
+  JudgeReportResponse,
   KnowledgeSourcesResponse,
 } from '../models/scamshield.models';
 
@@ -40,5 +41,9 @@ export class ScamshieldApiService {
 
   knowledgeSources(): Observable<KnowledgeSourcesResponse> {
     return this.http.get<KnowledgeSourcesResponse>(`${this.baseUrl}/knowledge/sources`);
+  }
+
+  judgeReport(): Observable<JudgeReportResponse> {
+    return this.http.get<JudgeReportResponse>(`${this.baseUrl}/metrics/judge`);
   }
 }

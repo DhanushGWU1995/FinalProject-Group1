@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 from typing import Any
 
-from backend.app.core.config import get_settings
+from backend.app.core.config import ROOT_DIR, get_settings
 from backend.app.core.s3_store import get_store
 
 
@@ -217,6 +217,67 @@ def load_llm_summary() -> dict[str, Any]:
         payload["note"] = "Classification cascade is Traditional → Advanced only (no LLM stage)."
         return payload
     return {"available": False, "note": "LLM classification cascade removed."}
+
+
+def _read_metric_text(name: str) -> tuple[str | None, str | None]:
+    """Read a metrics artifact from S3, falling back to the copy committed in the repo."""
+    try:
+        store = get_store()
+        key = _metrics_key(name)
+        if store.exists(key):
+            return store.read_text(key), "s3"
+    except Exception:
+        # S3 unreachable (no credentials / offline): the repo copy is still usable.
+        pass
+    local = ROOT_DIR / "artifacts" / "metrics" / name
+    if local.exists():
+        return local.read_text(encoding="utf-8"), "repo"
+    return None, None
+
+
+def _read_metric_json(name: str) -> tuple[Any, str | None]:
+    text, source = _read_metric_text(name)
+    return (json.loads(text), source) if text is not None else (None, None)
+
+
+_JUDGE_ITEM_FIELDS = (
+    "id", "source", "category", "message", "question", "answer",
+    "predicted_label", "predicted_confidence", "validator_ok", "validator_warnings",
+    "has_bracket_citation", "judge_faithfulness", "judge_relevance", "judge_citation",
+    "judge_safety", "judge_overall", "judge_pass", "judge_rationale",
+)
+
+
+def load_llm_judge_report() -> dict[str, Any]:
+    """LLM-as-a-judge evaluation of the Qwen answers (scripts/evaluate_llm_judge.py)."""
+    summary, source = _read_metric_json("llm_judge_summary.json")
+    if summary is None:
+        return {
+            "available": False,
+            "note": (
+                "LLM-as-a-judge evaluation has not been generated yet. "
+                "Run: python scripts/evaluate_llm_judge.py"
+            ),
+        }
+    items: list[dict[str, Any]] = []
+    results_text, _ = _read_metric_text("llm_judge_results.jsonl")
+    for line in (results_text or "").splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        item = {field: row.get(field) for field in _JUDGE_ITEM_FIELDS}
+        item["passage_count"] = len(row.get("passages") or [])
+        items.append(item)
+    human_agreement, _ = _read_metric_json("llm_judge_human_agreement.json")
+    robustness, _ = _read_metric_json("llm_judge_robustness.json")
+    return {
+        "available": True,
+        "storage": source,
+        "summary": summary,
+        "items": items,
+        "human_agreement": human_agreement,
+        "robustness": robustness,
+    }
 
 
 def weak_confidence_margin(default: float = 0.10) -> float:

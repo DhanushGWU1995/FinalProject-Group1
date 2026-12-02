@@ -44,6 +44,29 @@ h1 {
   color: #e7c56b;
 }
 
+.page-nav {
+  width: min(1100px, calc(100% - 2rem));
+  margin: 0 auto 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  border-bottom: 1px solid #2a3a32;
+  padding-bottom: 0.8rem;
+}
+
+.page-tab {
+  background: transparent;
+  color: #9bb0a4;
+  border: 1px solid #2a3a32;
+  font-weight: 600;
+}
+
+.page-tab.active {
+  background: rgba(62, 207, 142, 0.12);
+  border-color: #3ecf8e;
+  color: #edf3ee;
+}
+
 .grid {
   display: grid;
   grid-template-columns: 1.05fr 0.95fr;

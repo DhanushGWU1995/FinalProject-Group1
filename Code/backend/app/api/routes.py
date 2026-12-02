@@ -9,6 +9,7 @@ from backend.app.analytics.metrics import (
     load_classification_metrics,
     load_dashboard_viz,
     load_knowledge_sources,
+    load_llm_judge_report,
     load_llm_summary,
 )
 from backend.app.analytics.stats import load_summary, query_category
@@ -92,6 +93,11 @@ def metrics_approaches():
 @router.get("/metrics/llm")
 def metrics_llm():
     return load_llm_summary()
+
+
+@router.get("/metrics/judge")
+def metrics_judge():
+    return load_llm_judge_report()
 
 
 @router.get("/viz/overview")
