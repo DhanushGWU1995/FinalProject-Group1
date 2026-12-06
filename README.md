@@ -37,7 +37,7 @@ This repository contains the four required group folders plus this root README:
 │   └── ScamShield_Final_Group_Project_Report.pdf
 ├── Final-Group-Presentation/
 │   ├── ScamShield_Final_Group_Presentation.pdf
-│   └── ScamShield_Architecture.pptx   ← editable architecture deck
+│   └── ScamShield_Final_Group_Presentation.pptx  ← story-driven project deck
 └── Code/
     ├── README.md                      ← run order + script index
     ├── backend/                       ← FastAPI + NLP + RAG + agents
@@ -55,7 +55,7 @@ Supporting architecture / tech-stack markdown also lives under `docs/` for devel
 |---|---|
 | **Group-Proposal** | Project proposal PDF (problem, data, methods, packages, tasks, metrics, schedule) |
 | **Final-Group-Project-Report** | Full project report PDF |
-| **Final-Group-Presentation** | Presentation PDF + architecture PowerPoint |
+| **Final-Group-Presentation** | Story-driven project presentation (PPTX + PDF) |
 | **Code** | All runnable source; see [`Code/README.md`](Code/README.md) for exact run order |
 
 Individual reports and group-contribution writeups are out of scope for this repo layout pass.
@@ -126,3 +126,4 @@ EC2 caches under `Code/data/` and `Code/artifacts/` are ephemeral; S3 is the sou
 Source: `Code/artifacts/metrics/approach_metrics.csv`.
 
 Educational use only — not legal advice.
+
