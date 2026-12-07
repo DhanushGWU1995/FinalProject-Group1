@@ -32,25 +32,32 @@ import torch, sys
 print("torch", torch.__version__, "cuda", torch.cuda.is_available(), sys.executable)
 PY
 
-echo "[0/6] Ensure S3 data prefixes exist"
+echo "[0/7] Ensure S3 data prefixes exist"
 "$DL_PY" scripts/sync_s3.py --init
 
-echo "[1/6] Seed knowledge base -> S3"
+echo "[1/7] Seed knowledge base -> S3"
 "$DL_PY" scripts/seed_knowledge_base.py
 
-echo "[2/6] Prepare baseline message splits -> S3"
+echo "[2/7] Prepare baseline message splits -> S3"
 "$DL_PY" scripts/prepare_baseline_data.py
 
-echo "[3/6] Train classifiers (read/write S3)"
+echo "[3/7] Train classifiers (read/write S3)"
 "$DL_PY" scripts/train_classifiers.py
 
-echo "[4/6] Build RAG index -> S3"
+echo "[4/7] Build RAG index -> S3"
 "$DL_PY" scripts/build_rag_index.py
 
-echo "[5/6] Evaluate approaches (read/write S3)"
+echo "[5/7] Evaluate approaches (read/write S3)"
 "$DL_PY" scripts/evaluate_approaches.py
 
-echo "[6/6] Build dashboard viz -> S3"
+echo "[6/7] Build dashboard viz -> S3"
 "$DL_PY" scripts/build_dashboard_viz.py
+
+if [[ "${SKIP_LLM_JUDGE:-0}" == "1" ]]; then
+  echo "[7/7] Skipping offline LLM-as-a-judge (SKIP_LLM_JUDGE=1)"
+else
+  echo "[7/7] Offline LLM-as-a-judge evaluation of Qwen answers -> S3"
+  "$DL_PY" scripts/evaluate_llm_judge.py
+fi
 
 echo "Pipeline complete. Durable outputs are in S3 (see configs/settings.yaml s3_uri)."

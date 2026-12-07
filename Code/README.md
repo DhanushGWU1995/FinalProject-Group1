@@ -43,8 +43,9 @@ Order inside the pipeline:
 | 4 | `scripts/build_rag_index.py` | Build BM25 + FAISS index → S3 |
 | 5 | `scripts/evaluate_approaches.py` | Compare approaches on test → S3 metrics |
 | 6 | `scripts/build_dashboard_viz.py` | Wordclouds + LIME explanations / dashboard JSON → S3 |
+| 7 | `scripts/evaluate_llm_judge.py` | Offline LLM-as-a-judge of Qwen answers → S3 metrics (GPU; skip with `SKIP_LLM_JUDGE=1`) |
 
-If S3 already has models/indexes/metrics, you can skip step 3 and go to the API.
+If S3 already has models/indexes/metrics, you can skip the rebuild and go to the API. The judge step is optional/offline and heavier than the classifier eval.
 
 ### 4) Backend API
 

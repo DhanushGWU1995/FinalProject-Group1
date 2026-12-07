@@ -11,6 +11,7 @@ Open-source agentic RAG assistant for consumer fraud / identity-theft education.
 | Embeddings | `sentence-transformers/all-MiniLM-L6-v2` |
 | Retrieval | Hybrid BM25 + FAISS (`top_k=5`) |
 | Answer LLM | Qwen2.5-1.5B-Instruct (local on EC2) |
+| Judge LLM | Qwen2.5-7B-Instruct (offline LLM-as-a-judge; 4-bit on GPU) |
 | API / UI | FastAPI + Angular TypeScript |
 | Storage | S3 via **boto3 only** |
 | Python env | **uv sync** from `Code/pyproject.toml` + `Code/uv.lock` |
@@ -26,7 +27,7 @@ Alex and Dhanush
 
 ## Repository structure (course deliverables)
 
-This repository contains the course group folders, individual contribution report, and this root README:
+This repository contains the course group folders, individual contribution reports, and this root README:
 
 ```
 .
@@ -39,12 +40,13 @@ This repository contains the course group folders, individual contribution repor
 │   ├── ScamShield_Final_Group_Presentation.pdf
 │   └── ScamShield_Final_Group_Presentation.pptx  ← story-driven project deck
 ├── Individual-Project-Report/
+│   ├── Alex_Individual_Contribution_Report.pdf
 │   └── Dhanush_Individual_Contribution_Report.pdf
 └── Code/
     ├── README.md                      ← run order + script index
     ├── backend/                       ← FastAPI + NLP + RAG + agents
     ├── frontend/                      ← Angular UI
-    ├── scripts/                       ← seed → prepare → train → index → eval → viz
+    ├── scripts/                       ← seed → prepare → train → index → eval → viz → judge
     ├── configs/settings.yaml
     ├── pyproject.toml / uv.lock
     ├── data/                          ← placeholders (real data in S3)
@@ -58,7 +60,7 @@ Supporting architecture / tech-stack markdown also lives under `docs/` for devel
 | **Group-Proposal** | Project proposal PDF (problem, data, methods, packages, tasks, metrics, schedule) |
 | **Final-Group-Project-Report** | Full project report PDF |
 | **Final-Group-Presentation** | Story-driven project presentation (PPTX + PDF) |
-| **Individual-Project-Report** | Individual contribution report (Dhanush) |
+| **Individual-Project-Report** | Individual contribution reports (Alex, Dhanush) |
 | **Code** | All runnable source; see [`Code/README.md`](Code/README.md) for exact run order |
 
 Individual contribution reports live under `Individual-Project-Report/`.
@@ -103,6 +105,9 @@ Pipeline order inside `scripts/run_pipeline.sh`:
 5. `build_rag_index.py` — BM25 + FAISS  
 6. `evaluate_approaches.py` — Traditional / Advanced / Hybrid metrics  
 7. `build_dashboard_viz.py` — wordclouds + LIME / dashboard JSON  
+8. `evaluate_llm_judge.py` — offline LLM-as-a-judge of Qwen answers (GPU; skip with `SKIP_LLM_JUDGE=1`)  
+
+Judge artifacts land under `Code/artifacts/metrics/llm_judge_*` and power the UI evaluation page (`/#evaluation`).
 
 ---
 
