@@ -26,7 +26,7 @@ Alex and Dhanush
 
 ## Repository structure (course deliverables)
 
-This repository contains the four required group folders plus this root README:
+This repository contains the course group folders, individual contribution report, and this root README:
 
 ```
 .
@@ -38,6 +38,8 @@ This repository contains the four required group folders plus this root README:
 ├── Final-Group-Presentation/
 │   ├── ScamShield_Final_Group_Presentation.pdf
 │   └── ScamShield_Final_Group_Presentation.pptx  ← story-driven project deck
+├── Individual-Project-Report/
+│   └── Dhanush_Individual_Contribution_Report.pdf
 └── Code/
     ├── README.md                      ← run order + script index
     ├── backend/                       ← FastAPI + NLP + RAG + agents
@@ -56,9 +58,10 @@ Supporting architecture / tech-stack markdown also lives under `docs/` for devel
 | **Group-Proposal** | Project proposal PDF (problem, data, methods, packages, tasks, metrics, schedule) |
 | **Final-Group-Project-Report** | Full project report PDF |
 | **Final-Group-Presentation** | Story-driven project presentation (PPTX + PDF) |
+| **Individual-Project-Report** | Individual contribution report (Dhanush) |
 | **Code** | All runnable source; see [`Code/README.md`](Code/README.md) for exact run order |
 
-Individual reports and group-contribution writeups are out of scope for this repo layout pass.
+Individual contribution reports live under `Individual-Project-Report/`.
 
 ---
 
