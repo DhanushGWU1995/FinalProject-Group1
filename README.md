@@ -123,7 +123,7 @@ EC2 caches under `Code/data/` and `Code/artifacts/` are ephemeral; S3 is the sou
 
 ---
 
-## Held-out test summary
+## Held-out test summary (Only the 7 Classification Label Output)
 
 | Approach | Macro-F1 | Accuracy | Routed to Advanced |
 |---|---:|---:|---:|
